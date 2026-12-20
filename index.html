@@ -32,7 +32,7 @@
       color: #fff;
       padding: 1.35rem 1rem 1.15rem;
     }
-    .container { max-width: 1260px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     .header-top {
       display: flex;
       justify-content: space-between;
@@ -116,16 +116,16 @@
       font-weight: 600;
     }
     .cards {
-      padding: 0.75rem 1rem 2rem;
+      padding: 0.75rem 1rem 1.5rem;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 0.85rem;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 0.85rem 0.95rem;
+      padding: 0.95rem 1.05rem;
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
       display: flex;
       flex-direction: column;
@@ -252,6 +252,7 @@
 <main class="container">
   <div class="status-bar" id="statusBar">Loading verified clinics...</div>
   <div class="cards" id="clinicList"></div>
+  <div id="paginationBar" style="display:flex;justify-content:center;align-items:center;gap:0.75rem;padding:0 1rem 2rem;flex-wrap:wrap;"></div>
 </main>
 
 <footer>
@@ -266,6 +267,8 @@
 <script>
   let allClinics = [];
   let currentLang = 'en';
+  let currentPage = 1;
+  const PAGE_SIZE = 6;
 
   const i18n = {
     en: {
@@ -522,11 +525,17 @@
       return true;
     });
 
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = 1;
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
     document.getElementById('statusBar').textContent = t.showing.replace('{n}', filtered.length);
     const list = document.getElementById('clinicList');
     list.innerHTML = '';
+    renderPagination(totalPages);
 
-    filtered.forEach(row => {
+    pageItems.forEach(row => {
       const name = getField(row, ['clinic_name', 'name', 'Clinic Name']) || 'Unnamed Clinic';
       const address = getField(row, ['address', 'Address']);
       const city = getField(row, ['city', 'City']);
@@ -570,6 +579,32 @@
       list.appendChild(card);
     });
   }
+
+  function renderPagination(totalPages) {
+    const bar = document.getElementById('paginationBar');
+    if (totalPages <= 1) {
+      bar.innerHTML = '';
+      return;
+    }
+    bar.innerHTML = `
+      <button class="btn btn-outline" style="cursor:pointer;" ${currentPage === 1 ? 'disabled style="opacity:0.45;cursor:default;"' : ''} onclick="goToPage(${currentPage - 1})">← Prev</button>
+      <span style="font-size:0.9rem;font-weight:600;color:#334155;">Page ${currentPage} of ${totalPages}</span>
+      <button class="btn btn-outline" style="cursor:pointer;" ${currentPage === totalPages ? 'disabled style="opacity:0.45;cursor:default;"' : ''} onclick="goToPage(${currentPage + 1})">Next →</button>
+    `;
+  }
+
+  function goToPage(p) {
+    currentPage = p;
+    renderClinics();
+    document.getElementById('statusBar').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  ['searchInput', 'cityFilter', 'transitFilter', 'walkInFilter', 'uninsuredFilter'].forEach(id => {
+    const el = document.getElementById(id);
+    const evt = id === 'searchInput' ? 'input' : 'change';
+    el.addEventListener(evt, () => { currentPage = 1; });
+  });
+</script>
 </script>
 </body>
 </html>
