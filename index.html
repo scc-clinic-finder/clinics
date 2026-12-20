@@ -550,7 +550,11 @@
       const services = getField(row, ['services', 'Services']);
 
       const fullAddr = [address, city, 'CA', zip].filter(Boolean).join(', ');
-      const mapUrl = 'https://google.com' + encodeURIComponent(name + ' ' + fullAddr);
+      const mapsObj = new URL('https://google.com');
+      mapsObj.pathname = '/maps/search/';
+      mapsObj.searchParams.set('api', '1');
+      mapsObj.searchParams.set('query', name + ' ' + fullAddr);
+      const mapUrl = mapsObj.toString();
       const telHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : '';
       const cleanWeb = website ? (website.startsWith('http') ? website : 'https://' + website) : '';
 
