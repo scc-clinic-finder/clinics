@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa Clara County Free & Low-Cost Clinic Finder</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    :root {
+      --primary: #0f52ba;
+      --primary-dark: #093982;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --badge-green-bg: #dcfce7;
+      --badge-green-text: #166534;
+      --badge-blue-bg: #dbeafe;
+      --badge-blue-text: #1e40af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.25rem 1rem;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 1.45rem; font-weight: 700; }
+    .subtitle { font-size: 0.92rem; opacity: 0.92; margin-top: 0.25rem; }
+    .lang-buttons {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .lang-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #fff;
+      color: var(--primary);
+    }
+    .filters {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
+    @media (min-width: 680px) {
+      .filter-grid { grid-template-columns: 2fr 1fr 1fr; }
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.65rem;
+      align-items: center;
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .status-bar {
+      padding: 0.75rem 1rem 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .cards {
+      padding: 0.75rem 1rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      font-size: 1.12rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.35rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+    .badge-green { background: var(--badge-green-bg); color: var(--badge-green-text); }
+    .badge-blue { background: var(--badge-blue-bg); color: var(--badge-blue-text); }
+    .meta {
+      font-size: 0.92rem;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+    .meta strong { color: #334155; }
+    .actions {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.8rem;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem 2.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    footer a { color: var(--primary); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container header-top">
+    <div>
+      <h1 id="ui-title">Santa Clara County Free & Low-Cost Clinics</h1>
+      <p class="subtitle" id="ui-subtitle">Verified phone numbers, VTA transit stops, and walk-in info for uninsured & Medi-Cal patients.</p>
+    </div>
+    <div class="lang-buttons">
+      <button class="lang-btn active" onclick="setLang('en', this)">English</button>
+      <button class="lang-btn" onclick="setLang('es', this)">Español</button>
+      <button class="lang-btn" onclick="setLang('vi', this)">Tiếng Việt</button>
+    </div>
+  </div>
+</header>
+
+<section class="filters">
+  <div class="container">
+    <div class="filter-grid">
+      <input type="text" id="searchInput" placeholder="Search by clinic name, ZIP code, service, or language..." oninput="renderClinics()" />
+      <select id="cityFilter" onchange="renderClinics()">
+        <option value="">All Cities</option>
+      </select>
+      <select id="transitFilter" onchange="renderClinics()">
+        <option value="999">Any VTA Walk Time</option>
+        <option value="5">≤ 5 min walk from VTA</option>
+        <option value="10">≤ 10 min walk from VTA</option>
+        <option value="15">≤ 15 min walk from VTA</option>
+      </select>
+    </div>
+    <div class="toggles">
+      <label class="toggle-label">
+        <input type="checkbox" id="walkInFilter" onchange="renderClinics()" />
+        <span id="ui-walkin-toggle">Walk-Ins Accepted</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="uninsuredFilter" onchange="renderClinics()" />
+        <span id="ui-uninsured-toggle">Sliding-Scale / Uninsured</span>
+      </label>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <div class="status-bar" id="statusBar">Loading verified clinics...</div>
+  <div class="cards" id="clinicList"></div>
+</main>
+
+<footer>
+  <div class="container">
+    <p id="ui-footer-note">Santa Clara County Clinic Finder — Student Civic Data Project. Always call ahead to confirm same-day hours.</p>
+    <p style="margin-top:0.5rem;" id="feedbackWrapper">
+      <a id="feedbackLink" href="https://forms.gle/zSjAFdvZfmUjrbPa9" target="_blank" rel="noopener">Report an error or share feedback (2-question form)</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+  let allClinics = [];
+  let currentLang = 'en';
+
+  const i18n = {
+    en: {
+      title: "Santa Clara County Free & Low-Cost Clinics",
+      subtitle: "Verified phone numbers, VTA transit stops, and walk-in info for uninsured & Medi-Cal patients.",
+      searchPlaceholder: "Search by clinic name, ZIP code, service, or language...",
+      allCities: "All Cities",
+      anyTransit: "Any VTA Walk Time",
+      walkInToggle: "Walk-Ins Accepted",
+      uninsuredToggle: "Sliding-Scale / Uninsured",
+      showing: "Showing {n} verified clinics",
+      walkInBadge: "Walk-Ins",
+      slidingBadge: "Sliding-Scale / Uninsured",
+      addressLabel: "Address:",
+      transitLabel: "Nearest VTA:",
+      minWalk: "min walk",
+      langLabel: "Languages:",
+      servicesLabel: "Services:",
+      callBtn: "Call Clinic",
+      mapBtn: "Google Maps",
+      footerNote: "Santa Clara County Clinic Finder — Student Civic Data Project. Always call ahead to confirm same-day hours.",
+      feedbackText: "Report an error or share feedback (2-question form)"
+    },
+    es: {
+      title: "Clínicas Gratuitas y de Bajo Costo del Condado de Santa Clara",
+      subtitle: "Teléfonos verificados, paradas de VTA e información sin cita previa para pacientes sin seguro o con Medi-Cal.",
+      searchPlaceholder: "Buscar por nombre de clínica, código postal, servicio o idioma...",
+      allCities: "Todas las ciudades",
+      anyTransit: "Cualquier distancia a VTA",
+      walkInToggle: "Aceptan sin cita (Walk-In)",
+      uninsuredToggle: "Escala móvil / Sin seguro",
+      showing: "Mostrando {n} clínicas verificadas",
+      walkInBadge: "Sin cita",
+      slidingBadge: "Escala móvil / Sin seguro",
+      addressLabel: "Dirección:",
+      transitLabel: "Parada VTA más cercana:",
+      minWalk: "min a pie",
+      langLabel: "Idiomas:",
+      servicesLabel: "Servicios:",
+      callBtn: "Llamar",
+      mapBtn: "Ver Mapa",
+      footerNote: "Buscador de Clínicas del Condado de Santa Clara — Proyecto Cívico Estudiantil. Llame antes para confirmar horarios.",
+      feedbackText: "Reportar un error o enviar comentarios (formulario de 2 preguntas)"
+    },
+    vi: {
+      title: "Phòng Khám Miễn Phí & Chi Phí Thấp Quận Santa Clara",
+      subtitle: "Số điện thoại đã xác minh, trạm xe buýt VTA và thông tin khám không cần hẹn trước cho người không có bảo hiểm hoặc có Medi-Cal.",
+      searchPlaceholder: "Tìm theo tên phòng khám, mã ZIP, dịch vụ hoặc ngôn ngữ...",
+      allCities: "Tất cả thành phố",
+      anyTransit: "Mọi khoảng cách đi bộ đến VTA",
+      walkInToggle: "Nhận khám không cần hẹn (Walk-In)",
+      uninsuredToggle: "Giảm giá theo thu nhập / Không bảo hiểm",
+      showing: "Hiển thị {n} phòng khám đã xác minh",
+      walkInBadge: "Không cần hẹn",
+      slidingBadge: "Giảm giá / Không bảo hiểm",
+      addressLabel: "Địa chỉ:",
+      transitLabel: "Trạm VTA gần nhất:",
+      minWalk: "phút đi bộ",
+      langLabel: "Ngôn ngữ:",
+      servicesLabel: "Dịch vụ:",
+      callBtn: "Gọi điện",
+      mapBtn: "Bản đồ",
+      footerNote: "Công cụ Tìm Phòng Khám Quận Santa Clara — Dự án Dữ liệu Cộng đồng của Học sinh. Vui lòng gọi trước để xác nhận giờ làm việc.",
+      feedbackText: "Báo cáo lỗi hoặc gửi phản hồi (biểu mẫu 2 câu hỏi)"
+    }
+  };
+
+  // Hide feedback link automatically if placeholder URL wasn't replaced yet
+  const fbLink = document.getElementById('feedbackLink');
+  if (fbLink.getAttribute('href') === 'YOUR_GOOGLE_FORM_LINK_HERE') {
+    document.getElementById('feedbackWrapper').style.display = 'none';
+  }
+
+  function setLang(lang, btn) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = i18n[lang];
+    document.getElementById('ui-title').textContent = t.title;
+    document.getElementById('ui-subtitle').textContent = t.subtitle;
+    document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+    document.getElementById('cityFilter').options[0].textContent = t.allCities;
+    document.getElementById('transitFilter').options[0].textContent = t.anyTransit;
+    document.getElementById('ui-walkin-toggle').textContent = t.walkInToggle;
+    document.getElementById('ui-uninsured-toggle').textContent = t.uninsuredToggle;
+    document.getElementById('ui-footer-note').textContent = t.footerNote;
+    fbLink.textContent = t.feedbackText;
+    renderClinics();
+  }
+
+  function getField(row, candidates) {
+    for (const key of candidates) {
+      if (row[key] !== undefined && row[key] !== null && String(row[key]).trim() !== '') {
+        return String(row[key]).trim();
+      }
+    }
+    return '';
+  }
+
+  function isTruthy(val) {
+    const v = String(val || '').toLowerCase().trim();
+    return v === 'yes' || v === 'true' || v === '1' || v === 'y' || v.includes('yes');
+  }
+
+  Papa.parse('clinics.csv', {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      allClinics = results.data;
+      populateCities();
+      renderClinics();
+    },
+    error: function() {
+      document.getElementById('statusBar').textContent = 'Could not load clinics.csv. Make sure clinics.csv is in the same folder as index.html.';
+    }
+  });
+
+  function populateCities() {
+    const citySet = new Set();
+    allClinics.forEach(row => {
+      const city = getField(row, ['city', 'City']);
+      if (city) citySet.add(city);
+    });
+    const select = document.getElementById('cityFilter');
+    Array.from(citySet).sort().forEach(city => {
+      const opt = document.createElement('option');
+      opt.value = city;
+      opt.textContent = city;
+      select.appendChild(opt);
+    });
+  }
+
+  function renderClinics() {
+    const t = i18n[currentLang];
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const cityVal = document.getElementById('cityFilter').value;
+    const maxWalk = parseInt(document.getElementById('transitFilter').value, 10);
+    const needWalkIn = document.getElementById('walkInFilter').checked;
+    const needUninsured = document.getElementById('uninsuredFilter').checked;
+
+    const filtered = allClinics.filter(row => {
+      const name = getField(row, ['clinic_name', 'name', 'Clinic Name']);
+      const address = getField(row, ['address', 'Address']);
+      const city = getField(row, ['city', 'City']);
+      const zip = getField(row, ['zip_code', 'zip', 'ZIP']);
+      const langs = getField(row, ['languages', 'Languages']);
+      const services = getField(row, ['services', 'Services']);
+      const walkIn = getField(row, ['walk_in', 'Walk-In', 'walk_ins']);
+      const sliding = getField(row, ['uninsured_sliding_scale', 'sliding_scale', 'uninsured']);
+      const walkMinRaw = getField(row, ['transit_walk_min', 'walk_min', 'vta_walk_min']);
+      const walkMin = walkMinRaw ? parseInt(walkMinRaw.replace(/\D/g, ''), 10) : NaN;
+
+      if (cityVal && city !== cityVal) return false;
+      if (needWalkIn && !isTruthy(walkIn)) return false;
+      if (needUninsured && !isTruthy(sliding)) return false;
+      if (maxWalk < 999 && (isNaN(walkMin) || walkMin > maxWalk)) return false;
+
+      if (q) {
+        const blob = `${name} ${address} ${city} ${zip} ${langs} ${services}`.toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('statusBar').textContent = t.showing.replace('{n}', filtered.length);
+    const list = document.getElementById('clinicList');
+    list.innerHTML = '';
+
+    filtered.forEach(row => {
+      const name = getField(row, ['clinic_name', 'name', 'Clinic Name']) || 'Unnamed Clinic';
+      const address = getField(row, ['address', 'Address']);
+      const city = getField(row, ['city', 'City']);
+      const zip = getField(row, ['zip_code', 'zip', 'ZIP']);
+      const phone = getField(row, ['phone', 'Phone', 'phone_number']);
+      const transitStop = getField(row, ['nearest_transit_stop', 'transit_stop', 'vta_stop']);
+      const walkMin = getField(row, ['transit_walk_min', 'walk_min', 'vta_walk_min']);
+      const walkIn = getField(row, ['walk_in', 'Walk-In', 'walk_ins']);
+      const sliding = getField(row, ['uninsured_sliding_scale', 'sliding_scale', 'uninsured']);
+      const langs = getField(row, ['languages', 'Languages']);
+      const services = getField(row, ['services', 'Services']);
+
+      const fullAddr = [address, city, 'CA', zip].filter(Boolean).join(', ');
+      const mapUrl = `https://google.com{encodeURIComponent(name + ' ' + fullAddr)}`;
+      const telHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : '';
+
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <h2>${name}</h2>
+        <div class="badges">
+          ${isTruthy(walkIn) ? `<span class="badge badge-green">${t.walkInBadge}</span>` : ''}
+          ${isTruthy(sliding) ? `<span class="badge badge-blue">${t.slidingBadge}</span>` : ''}
+        </div>
+        ${fullAddr ? `<div class="meta"><strong>${t.addressLabel}</strong> ${fullAddr}</div>` : ''}
+        ${(transitStop || walkMin) ? `<div class="meta"><strong>${t.transitLabel}</strong> ${transitStop}${walkMin ? ` (${walkMin} ${t.minWalk})` : ''}</div>` : ''}
+        ${langs ? `<div class="meta"><strong>${t.langLabel}</strong> ${langs}</div>` : ''}
+        ${services ? `<div class="meta"><strong>${t.servicesLabel}</strong> ${services}</div>` : ''}
+        <div class="actions">
+          ${phone ? `<a class="btn" href="${telHref}">${t.callBtn}: ${phone}</a>` : ''}
+          ${fullAddr ? `<a class="btn btn-outline" href="${mapUrl}" target="_blank" rel="noopener">${t.mapBtn}</a>` : ''}
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+</script>
+</body>
+</html>
