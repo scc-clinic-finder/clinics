@@ -184,6 +184,83 @@
     }
     details.card-details summary::-webkit-details-marker { display: none; }
     details.card-details[open] summary { margin-bottom: 0.4rem; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    details.card-details[open] > div {
+      animation: slideDown 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 82, 186, 0.14);
+    }
+    .custom-dd { position: relative; width: 100%; }
+    .custom-dd-btn {
+      width: 100%;
+      padding: 0.6rem 2.2rem 0.6rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .custom-dd-btn::after {
+      content: "";
+      position: absolute;
+      right: 0.85rem;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid #475569;
+      border-bottom: 2px solid #475569;
+      transform: translateY(-65%) rotate(45deg);
+      transition: transform 0.22s ease;
+    }
+    .custom-dd.open .custom-dd-btn {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 82, 186, 0.14);
+    }
+    .custom-dd.open .custom-dd-btn::after {
+      transform: translateY(-35%) rotate(-135deg);
+    }
+    .custom-dd-menu {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: max-height 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 30;
+    }
+    .custom-dd.open .custom-dd-menu {
+      max-height: 260px;
+      opacity: 1;
+      overflow-y: auto;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .custom-dd-item {
+      padding: 0.55rem 0.85rem;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .custom-dd-item:hover { background: #f1f5f9; }
+    .custom-dd-item.selected { background: #eff6ff; color: var(--primary); font-weight: 600; }
     .actions {
       margin-top: 0.8rem;
       display: flex;
@@ -242,7 +319,7 @@
       </div>
       <div class="stat-box">
         <div class="stat-num" id="statTransit">—</div>
-        <div class="stat-label" id="statTransitLabel">≤ 5 Min Walk to VTA</div>
+        <div class="stat-label" id="statTransitLabel">Within 5 Min of VTA</div>
       </div>
     </div>
   </div>
@@ -257,9 +334,9 @@
       </select>
       <select id="transitFilter" onchange="renderClinics()">
         <option value="999">Any VTA Walk Time</option>
-        <option value="5">≤ 5 min walk from VTA</option>
-        <option value="10">≤ 10 min walk from VTA</option>
-        <option value="15">≤ 15 min walk from VTA</option>
+        <option value="5">Up to 5 min walk from VTA</option>
+        <option value="10">Up to 10 min walk from VTA</option>
+        <option value="15">Up to 15 min walk from VTA</option>
       </select>
     </div>
     <div class="toggles">
@@ -302,7 +379,7 @@
       subtitle: "Verified phone numbers, VTA transit stops, and walk-in info for uninsured & Medi-Cal patients.",
       statTotalLabel: "Verified Clinics",
       statWalkInLabel: "Walk-In / Same-Day",
-      statTransitLabel: "≤ 5 Min Walk to VTA",
+      statTransitLabel: "Within 5 Min of VTA",
       searchPlaceholder: "Search by clinic name, ZIP code, service, or language...",
       allCities: "All Cities",
       anyTransit: "Any VTA Walk Time",
@@ -329,7 +406,7 @@
       subtitle: "Teléfonos verificados, paradas de VTA e información sin cita previa para pacientes sin seguro o con Medi-Cal.",
       statTotalLabel: "Clínicas Verificadas",
       statWalkInLabel: "Sin Cita Previa",
-      statTransitLabel: "≤ 5 Min a Pie de VTA",
+      statTransitLabel: "A 5 Min o Menos de VTA",
       searchPlaceholder: "Buscar por nombre de clínica, código postal, servicio o idioma...",
       allCities: "Todas las ciudades",
       anyTransit: "Cualquier distancia a VTA",
@@ -356,7 +433,7 @@
       subtitle: "Số điện thoại đã xác minh, trạm xe buýt VTA và thông tin khám không cần hẹn trước cho người không có bảo hiểm hoặc có Medi-Cal.",
       statTotalLabel: "Phòng Khám Đã Xác Minh",
       statWalkInLabel: "Khám Không Cần Hẹn",
-      statTransitLabel: "≤ 5 Phút Đi Bộ Đến VTA",
+      statTransitLabel: "Đi Bộ Dưới 5 Phút Đến VTA",
       searchPlaceholder: "Tìm theo tên phòng khám, mã ZIP, dịch vụ hoặc ngôn ngữ...",
       allCities: "Tất cả thành phố",
       anyTransit: "Mọi khoảng cách đi bộ đến VTA",
@@ -540,12 +617,15 @@
       const walkInType = getWalkInType(getField(row, ['walk_in', 'Walk-In', 'walk_ins']));
       const sliding = getField(row, ['uninsured_sliding_scale', 'sliding_scale', 'uninsured']);
       const walkMinRaw = getField(row, ['transit_walk_min', 'walk_min', 'vta_walk_min']);
-      const walkMin = walkMinRaw ? parseInt(walkMinRaw.replace(/\D/g, ''), 10) : NaN;
+      const walkMatch = walkMinRaw.match(/\d+/);
+      const walkMin = walkMatch ? parseInt(walkMatch[0], 10) : NaN;
 
       if (cityVal && city !== cityVal) return false;
       if (needWalkIn && walkInType === 'no') return false;
       if (needUninsured && !isTruthy(sliding)) return false;
-      if (maxWalk < 999 && (isNaN(walkMin) || walkMin > maxWalk)) return false;
+      if (!isNaN(maxWalk) && maxWalk < 999) {
+        if (isNaN(walkMin) || walkMin > maxWalk) return false;
+      }
 
       if (q) {
         const blob = `${name} ${address} ${city} ${zip} ${langs} ${services}`.toLowerCase();
@@ -605,9 +685,11 @@
           ${(langs || services || cleanWeb) ? `
             <details class="card-details">
               <summary>${t.detailsBtn}</summary>
-              ${langs ? `<div class="meta"><strong>${t.langLabel}</strong> ${langs}</div>` : ''}
-              ${services ? `<div class="meta"><strong>${t.servicesLabel}</strong> ${services}</div>` : ''}
-              ${cleanWeb ? `<div class="meta"><a href="${cleanWeb}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;text-decoration:none;">${t.webBtn} &rarr;</a></div>` : ''}
+              <div>
+                ${langs ? `<div class="meta"><strong>${t.langLabel}</strong> ${langs}</div>` : ''}
+                ${services ? `<div class="meta"><strong>${t.servicesLabel}</strong> ${services}</div>` : ''}
+                ${cleanWeb ? `<div class="meta"><a href="${cleanWeb}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;text-decoration:none;">${t.webBtn} &rarr;</a></div>` : ''}
+              </div>
             </details>
           ` : ''}
         </div>
@@ -644,6 +726,68 @@
     const evt = id === 'searchInput' ? 'input' : 'change';
     el.addEventListener(evt, () => { currentPage = 1; });
   });
+
+  function enhanceSelect(selectId) {
+    const sel = document.getElementById(selectId);
+    if (!sel || sel.dataset.enhanced) return;
+    sel.dataset.enhanced = '1';
+    sel.style.display = 'none';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'custom-dd';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'custom-dd-btn';
+    const menu = document.createElement('div');
+    menu.className = 'custom-dd-menu';
+
+    function rebuild() {
+      btn.textContent = sel.options[sel.selectedIndex]?.textContent || '';
+      menu.innerHTML = '';
+      Array.from(sel.options).forEach((opt, idx) => {
+        const item = document.createElement('div');
+        item.className = 'custom-dd-item' + (idx === sel.selectedIndex ? ' selected' : '');
+        item.textContent = opt.textContent;
+        item.onclick = () => {
+          sel.selectedIndex = idx;
+          wrap.classList.remove('open');
+          rebuild();
+          currentPage = 1;
+          renderClinics();
+        };
+        menu.appendChild(item);
+      });
+    }
+
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.custom-dd.open').forEach(d => { if (d !== wrap) d.classList.remove('open'); });
+      wrap.classList.toggle('open');
+    };
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    sel.parentNode.insertBefore(wrap, sel.nextSibling);
+    rebuild();
+    sel._rebuildCustom = rebuild;
+  }
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.custom-dd.open').forEach(d => d.classList.remove('open'));
+  });
+
+  const origPopulate = populateCities;
+  populateCities = function() {
+    origPopulate();
+    enhanceSelect('cityFilter');
+    enhanceSelect('transitFilter');
+  };
+  const origSetLang = setLang;
+  setLang = function(lang, btnEl) {
+    origSetLang(lang, btnEl);
+    document.getElementById('cityFilter')._rebuildCustom?.();
+    document.getElementById('transitFilter')._rebuildCustom?.();
+  };
 </script>
 </script>
 </body>
