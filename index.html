@@ -158,6 +158,32 @@
       color: var(--text);
     }
     .meta strong { color: #334155; }
+    .walk-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      margin-left: 0.3rem;
+    }
+    details.card-details {
+      margin-top: 0.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.45rem;
+    }
+    details.card-details summary {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+    }
+    details.card-details summary::-webkit-details-marker { display: none; }
+    details.card-details[open] summary { margin-bottom: 0.4rem; }
     .actions {
       margin-top: 0.8rem;
       display: flex;
@@ -294,6 +320,7 @@
       callBtn: "Call",
       mapBtn: "Google Maps",
       webBtn: "Website",
+      detailsBtn: "More Details ▾",
       footerNote: "Santa Clara County Clinic Finder — Student Civic Data Project. Always call ahead to confirm same-day hours.",
       feedbackText: "Report an error or share feedback (2-question form)"
     },
@@ -320,6 +347,7 @@
       callBtn: "Llamar",
       mapBtn: "Ver Mapa",
       webBtn: "Sitio Web",
+      detailsBtn: "Más detalles ▾",
       footerNote: "Buscador de Clínicas del Condado de Santa Clara — Proyecto Cívico Estudiantil. Llame antes para confirmar horarios.",
       feedbackText: "Reportar un error o enviar comentarios (formulario de 2 preguntas)"
     },
@@ -346,6 +374,7 @@
       callBtn: "Gọi",
       mapBtn: "Bản đồ",
       webBtn: "Trang web",
+      detailsBtn: "Xem chi tiết ▾",
       footerNote: "Công cụ Tìm Phòng Khám Quận Santa Clara — Dự án Dữ liệu Cộng đồng của Học sinh. Vui lòng gọi trước để xác nhận giờ làm việc.",
       feedbackText: "Báo cáo lỗi hoặc gửi phản hồi (biểu mẫu 2 câu hỏi)"
     }
@@ -565,19 +594,26 @@
       const card = document.createElement('article');
       card.className = 'card';
       card.innerHTML = `
-        <h2>${name}</h2>
-        <div class="badges">
-          ${walkBadge}
-          ${isTruthy(sliding) ? `<span class="badge badge-blue">${t.slidingBadge}</span>` : ''}
+        <div>
+          <h2>${name}</h2>
+          <div class="badges">
+            ${walkBadge}
+            ${isTruthy(sliding) ? `<span class="badge badge-blue">${t.slidingBadge}</span>` : ''}
+          </div>
+          ${fullAddr ? `<div class="meta"><strong>${t.addressLabel}</strong> ${fullAddr}</div>` : ''}
+          ${(transitStop || walkMin) ? `<div class="meta"><strong>${t.transitLabel}</strong> ${transitStop}${walkMin ? ` <span class="walk-pill">${walkMin} ${t.minWalk}</span>` : ''}</div>` : ''}
+          ${(langs || services || cleanWeb) ? `
+            <details class="card-details">
+              <summary>${t.detailsBtn}</summary>
+              ${langs ? `<div class="meta"><strong>${t.langLabel}</strong> ${langs}</div>` : ''}
+              ${services ? `<div class="meta"><strong>${t.servicesLabel}</strong> ${services}</div>` : ''}
+              ${cleanWeb ? `<div class="meta"><a href="${cleanWeb}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;text-decoration:none;">${t.webBtn} &rarr;</a></div>` : ''}
+            </details>
+          ` : ''}
         </div>
-        ${fullAddr ? `<div class="meta"><strong>${t.addressLabel}</strong> ${fullAddr}</div>` : ''}
-        ${(transitStop || walkMin) ? `<div class="meta"><strong>${t.transitLabel}</strong> ${transitStop}${walkMin ? ` (${walkMin} ${t.minWalk})` : ''}</div>` : ''}
-        ${langs ? `<div class="meta"><strong>${t.langLabel}</strong> ${langs}</div>` : ''}
-        ${services ? `<div class="meta"><strong>${t.servicesLabel}</strong> ${services}</div>` : ''}
         <div class="actions">
           ${phone ? `<a class="btn" href="${telHref}">${t.callBtn}: ${phone}</a>` : ''}
           ${fullAddr ? `<a class="btn btn-outline" href="${mapUrl}" target="_blank" rel="noopener">${t.mapBtn}</a>` : ''}
-          ${cleanWeb ? `<a class="btn btn-outline" href="${cleanWeb}" target="_blank" rel="noopener">${t.webBtn}</a>` : ''}
         </div>
       `;
       list.appendChild(card);
